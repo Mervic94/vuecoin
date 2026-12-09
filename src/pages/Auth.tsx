@@ -26,12 +26,13 @@ const Auth = () => {
         toast({ title: 'Connexion réussie', description: 'Bienvenue sur VueCoin Exchange !' });
         navigate('/exchange');
       } else if (mode === 'signup') {
-        await signUp(email, password);
+        const signedIn = await signUp(email, password);
         toast({
           title: 'Inscription réussie',
-          description: 'Vérifiez votre email pour confirmer votre compte, puis revenez vous connecter.',
+          description: signedIn ? 'Votre compte est prêt.' : 'Vérifiez votre email pour confirmer votre compte, puis revenez vous connecter.',
         });
-        setMode('login');
+        if (signedIn) navigate('/exchange');
+        else setMode('login');
       } else {
         await resetPassword(email);
         toast({
@@ -69,6 +70,7 @@ const Auth = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             <Input
               type="email"
+              aria-label="Email"
               placeholder="Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -78,6 +80,7 @@ const Auth = () => {
             {mode !== 'forgot' && (
               <Input
                 type="password"
+                aria-label="Mot de passe"
                 placeholder="Mot de passe"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
